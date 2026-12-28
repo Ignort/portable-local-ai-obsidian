@@ -1,0 +1,13 @@
+models/
+llama/
+node/
+obsidian/
+AI-Workspace/
+npm-cache/
+backups/
+mcp-fs/node_modules/
+mcp-docs/node_modules/
+mcp-docs/calls.log
+mcp.json
+*.gguf
+*.log

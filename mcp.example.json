@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "filesystem": {
+      "command": "<DRIVE>:\\node\\node.exe",
+      "args": [
+        "<DRIVE>:\\mcp-fs\\node_modules\\@modelcontextprotocol\\server-filesystem\\dist\\index.js",
+        "<DRIVE>:\\AI-Workspace\\Obsidian"
+      ],
+      "timeout_ms": 60000
+    },
+    "docs": {
+      "command": "<DRIVE>:\\node\\node.exe",
+      "args": [
+        "<DRIVE>:\\mcp-docs\\index.js"
+      ],
+      "timeout_ms": 60000
+    }
+  }
+}
