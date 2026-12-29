@@ -8,6 +8,9 @@ A fully portable local setup combining `Qwen3-4B-Q4_K_M` on `llama.cpp` (Vulkan 
 
 - **Drive-letter agnostic startup:** `start-all.bat` resolves `BASE_DIR` from `%~dp0`, passes `AI_ROOT` to child processes, and regenerates `mcp.json` on every launch.
 - **Automatic Vulkan → CPU fallback:** if GPU initialization fails, the server restarts on CPU (`-ngl 0`, context `8192`).
+- **Host-bound incremental backup:**
+  - `bind-backup-pc.bat` writes the current PC's `MachineGuid` to a local `backup-host.id` file (gitignored so it never leaks to the repository);
+  - `backup-now.bat` runs only on the bound machine: syncs `AI-Workspace` into `%USERPROFILE%\Documents\Obsidian-Backups\latest` (copying only new and changed files with a 2-second FAT32/exFAT timestamp tolerance, skipping `.obsidian\cache`, `_Корзина`, `workspace*.json`, and empty directories), while archiving overwritten and removed files into `history\YYYY-MM-DD_HHmm`.
 - **Custom `mcp-docs` MCP server (JSON-RPC over `stdio`):**
   - `read_document` — extracts text from `.pdf` (text layer), `.docx`, and `.xlsx` (sheets formatted as CSV) in chunks up to `24,000` characters (`offset`), with recursive filename lookup (`findByName`, skipping `.obsidian`, `node_modules`, and `_Корзина`) and explicit error reporting for scanned PDFs;
   - `save_note` — saves `.md` notes into Obsidian folders (`События`, `Проекты`, `Заметки`, `Входящие`) with lowercased tags and upcoming date hints embedded in the tool description;
@@ -23,9 +26,13 @@ A fully portable local setup combining `Qwen3-4B-Q4_K_M` on `llama.cpp` (Vulkan 
 ```text
 <ROOT>/
 ├── .gitignore
+├── LICENSE
 ├── README.md
 ├── README.en.md
 ├── start-all.bat
+├── bind-backup-pc.bat        # writes the current PC's MachineGuid to backup-host.id
+├── backup-now.bat            # incremental AI-Workspace backup with file history
+├── backup-host.id            # local PC identifier (gitignored)
 ├── system-prompt.txt
 ├── mcp.example.json
 ├── mcp.json                  # auto-generated on startup
@@ -53,12 +60,13 @@ A fully portable local setup combining `Qwen3-4B-Q4_K_M` on `llama.cpp` (Vulkan 
 - **Launch flags:** `Qwen3-4B-Q4_K_M.gguf`, `-c 16384 -np 1 -fa on -ctk q8_0 -ctv q8_0 --reasoning-budget 0`.
 - **Throughput:** `29–40 tk/s` generation on Vulkan; disabling long reasoning chains (`--reasoning-budget 0`) cuts typical response latency from ~1 minute down to ~15–20 seconds.
 
-## Setup & Testing
+## Setup, Backup & Testing
 
 1. Place `llama.cpp` binaries, portable `node`, extracted `Obsidian`, and `models/Qwen3-4B-Q4_K_M.gguf` according to the layout above.
 2. Install npm packages inside `mcp-fs` (`@modelcontextprotocol/server-filesystem`) and `mcp-docs` (`pdf-parse`, `mammoth`, `xlsx`).
 3. Run `start-all.bat` to launch Obsidian and the local web UI at `http://127.0.0.1:8080`.
-4. Run `mcp-docs/run-tests.bat` to execute all 11 unit tests (`safePath`, prefix-collision blocking, `sliceChunk`, unsupported extensions, scanned PDFs, `offset` pagination, `.xlsx` parsing, `findByName` skipping `.obsidian`, `saveNote`, `listEvents`, and `softDelete`).
+4. To enable local backups on your primary machine, run `bind-backup-pc.bat` once (re-run after reinstalling Windows), then run `backup-now.bat` after work.
+5. Run `mcp-docs/run-tests.bat` to execute all 11 unit tests (`safePath`, prefix-collision blocking, `sliceChunk`, unsupported extensions, scanned PDFs, `offset` pagination, `.xlsx` parsing, `findByName` skipping `.obsidian`, `saveNote`, `listEvents`, and `softDelete`).
 
 ## Known Limitations
 

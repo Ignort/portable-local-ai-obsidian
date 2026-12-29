@@ -11,3 +11,4 @@ mcp-docs/calls.log
 mcp.json
 *.gguf
 *.log
+backup-host.id
